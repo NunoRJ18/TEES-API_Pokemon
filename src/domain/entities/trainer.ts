@@ -1,11 +1,14 @@
+import type { TrainerRole } from '@domain/entities/trainer-role';
+
 export interface TrainerProps {
   id?: string;
   name: string;
   createdAt?: Date;
+  role?: TrainerRole;
 }
 
 export class Trainer {
-  private props: TrainerProps;
+  private props: TrainerProps & { id: string };
 
   constructor(props: TrainerProps) {
     if (!props.name) {
@@ -29,5 +32,9 @@ export class Trainer {
 
   get createdAt() {
     return this.props.createdAt;
+  }
+
+  get role(): TrainerRole {
+    return this.props.role ?? 'TRAINER';
   }
 }

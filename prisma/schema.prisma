@@ -4,14 +4,33 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+}
+
+enum TrainerRole {
+  TRAINER
+  GYM_LEADER
+  ADMIN
 }
 
 model Trainer {
-  id        String            @id @default(uuid())
-  name      String
-  createdAt DateTime          @default(now())
-  captures  CapturedPokemon[]
+  id              String            @id @default(uuid())
+  name            String
+  email           String?           @unique
+  passwordHash    String?
+  role            TrainerRole       @default(TRAINER)
+  createdAt       DateTime          @default(now())
+  captures        CapturedPokemon[]
+  refreshSessions RefreshSession[]
+}
+
+model RefreshSession {
+  id        String   @id @default(uuid())
+  trainerId String
+  tokenHash String   @unique
+  expiresAt DateTime
+  trainer   Trainer  @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+
+  @@index([trainerId])
 }
 
 model Pokemon {

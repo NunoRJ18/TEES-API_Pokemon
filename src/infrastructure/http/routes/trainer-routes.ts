@@ -2,11 +2,17 @@ import { Router } from 'express';
 
 import {
   capturePokemonBodySchema,
+  changeTrainerRoleBodySchema,
+  changeTrainerRoleParamsSchema,
   createTrainerBodySchema,
   trainerIdParamsSchema,
 } from '@infrastructure/http/validation/trainer-schemas';
 import { validateRequest } from '@infrastructure/http/validation/validate-request';
-import { makeTrainerController } from '@main/factories/makeTrainerController.factory';
+import { authenticate } from '@main/factories/makeAuthController.factory';
+import {
+  makeTrainerController,
+  requireRoleChangePermission,
+} from '@main/factories/makeTrainerController.factory';
 
 const trainerRoutes = Router();
 const trainerController = makeTrainerController();
@@ -60,6 +66,7 @@ trainerRoutes.post(
 
 trainerRoutes.post(
   '/:trainerId/captures',
+  authenticate,
   validateRequest({
     params: trainerIdParamsSchema,
     body: capturePokemonBodySchema,
@@ -69,7 +76,8 @@ trainerRoutes.post(
     #swagger.path = '/api/v1/trainers/{trainerId}/captures'
     #swagger.tags = ['Trainers']
     #swagger.summary = 'Captura um Pokémon'
-    #swagger.description = 'Endpoint para capturar um Pokémon consultando a PokéAPI e associando ao treinador.'
+    #swagger.security = [{ bearerAuth: [] }]
+    #swagger.description = 'Captura um Pokémon. Envie Bearer token do próprio treinador indicado no caminho.'
     #swagger.parameters['trainerId'] = {
       in: 'path',
       description: 'ID do treinador',
@@ -109,6 +117,8 @@ trainerRoutes.post(
         }
       }
     }
+    #swagger.responses[401] = { description: 'Token ausente ou inválido.' }
+    #swagger.responses[403] = { description: 'O token pertence a outro treinador.' }
     #swagger.responses[404] = {
       description: 'Treinador ou Pokémon não encontrado.',
       content: {
@@ -163,6 +173,35 @@ trainerRoutes.get(
     }
   */
     return trainerController.team(req, res);
+  },
+);
+
+trainerRoutes.patch(
+  '/:id/role',
+  authenticate,
+  requireRoleChangePermission,
+  validateRequest({
+    params: changeTrainerRoleParamsSchema,
+    body: changeTrainerRoleBodySchema,
+  }),
+  (req, res) => {
+    /*
+    #swagger.path = '/api/v1/trainers/{id}/role'
+    #swagger.tags = ['Trainers']
+    #swagger.summary = 'Altera o papel de outro treinador'
+    #swagger.security = [{ bearerAuth: [] }]
+    #swagger.description = 'Requer Bearer token de GYM_LEADER ou ADMIN. Apenas ADMIN pode conceder ou remover o papel ADMIN.'
+    #swagger.parameters['id'] = { in: 'path', required: true, description: 'ID do treinador alvo.', schema: { type: 'string', format: 'uuid' } }
+    #swagger.requestBody = { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/ChangeTrainerRoleDto' } } } }
+    #swagger.responses[200] = { description: 'Papel atualizado.', content: { 'application/json': { schema: { type: 'object', required: ['data'], properties: { data: { $ref: '#/components/schemas/TrainerWithRole' } } } } } }
+    #swagger.responses[400] = { description: 'ID ou papel inválido.', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    #swagger.responses[401] = { description: 'Token ausente ou inválido.', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    #swagger.responses[403] = { description: 'Papel insuficiente para esta alteração.', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    #swagger.responses[404] = { description: 'Treinador alvo não encontrado.', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    #swagger.responses[409] = { description: 'Papéis alterados por outra requisição. Tente novamente.', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    #swagger.responses[429] = { description: 'Limite de requisições atingido.', headers: { 'Retry-After': { description: 'Tempo de espera em segundos.', schema: { type: 'integer' } } }, content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+    */
+    return trainerController.changeRole(req, res);
   },
 );
 

@@ -54,7 +54,13 @@ export class CapturePokemonUseCase {
       speed: pokemon.stats.speed,
     });
 
-    await this.capturedPokemonRepository.create(capturedPokemon);
+    const saved = await this.capturedPokemonRepository.createIfBelowLimit(
+      capturedPokemon,
+      this.maxActivePokemons,
+    );
+    if (!saved) {
+      throw new TeamLimitExceededError();
+    }
 
     return capturedPokemon;
   }

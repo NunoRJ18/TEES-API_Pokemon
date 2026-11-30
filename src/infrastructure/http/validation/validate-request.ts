@@ -12,7 +12,7 @@ interface RequestValidationSchemas {
 export const validateRequest = (schemas: RequestValidationSchemas) => {
   return async (
     req: Request,
-    _res: Response,
+    res: Response,
     next: NextFunction,
   ): Promise<void> => {
     try {
@@ -21,11 +21,7 @@ export const validateRequest = (schemas: RequestValidationSchemas) => {
       }
 
       if (schemas.query) {
-        const parsedQuery = (await schemas.query.parseAsync(
-          req.query,
-        )) as Request['query'];
-
-        Object.assign(req.query, parsedQuery);
+        res.locals.validatedQuery = await schemas.query.parseAsync(req.query);
       }
 
       if (schemas.params) {

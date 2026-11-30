@@ -3,6 +3,8 @@ import { CreatePokemonUseCase } from '@application/use-cases/create-pokemon';
 import { ListPokemonsUseCase } from '@application/use-cases/list-pokemons';
 import { FindPokemonByIdUseCase } from '@application/use-cases/find-pokemon-by-id';
 import { UpdatePokemonUseCase } from '@application/use-cases/update-pokemon';
+import type { listPokemonsQuerySchema } from '@infrastructure/http/validation/pokemon-schemas';
+import type { z } from 'zod';
 import { DeletePokemonUseCase } from '@application/use-cases/delete-pokemon';
 
 export class PokemonController {
@@ -37,12 +39,11 @@ export class PokemonController {
     });
   }
 
-  async list(req: Request, res: Response): Promise<Response> {
-    const { type } = req.query;
-
-    const pokemons = await this.listPokemonsUseCase.execute(
-      typeof type === 'string' ? type : undefined,
-    );
+  async list(_req: Request, res: Response): Promise<Response> {
+    const { type } = res.locals.validatedQuery as z.infer<
+      typeof listPokemonsQuerySchema
+    >;
+    const pokemons = await this.listPokemonsUseCase.execute(type);
 
     const formattedPokemons = pokemons.map((pokemon) => ({
       id: pokemon.id,

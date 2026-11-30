@@ -1,8 +1,11 @@
 import { CapturePokemonUseCase } from '@application/use-cases/capture-pokemon';
+import type { ChangeTrainerRoleUseCase } from '@application/use-cases/change-trainer-role';
 import { CreateTrainerUseCase } from '@application/use-cases/create-trainer';
 import { ListTrainerTeamUseCase } from '@application/use-cases/list-trainer-team';
-import { CapturedPokemon } from '@domain/entities/captured-pokemon';
 import { Trainer } from '@domain/entities/trainer';
+import { ForbiddenError } from '@domain/errors/forbidden-error';
+import { toCapturedPokemonDto } from '@infrastructure/http/dtos/captured-pokemon-dto';
+import { authenticatedTrainerId } from '@infrastructure/http/middlewares/authenticate';
 import { Request, Response } from 'express';
 
 export class TrainerController {
@@ -10,6 +13,7 @@ export class TrainerController {
     private readonly createTrainerUseCase: CreateTrainerUseCase,
     private readonly capturePokemonUseCase: CapturePokemonUseCase,
     private readonly listTrainerTeamUseCase: ListTrainerTeamUseCase,
+    private readonly changeTrainerRoleUseCase: ChangeTrainerRoleUseCase,
   ) {}
 
   async create(req: Request, res: Response): Promise<Response> {
@@ -24,7 +28,11 @@ export class TrainerController {
   }
 
   async capture(req: Request, res: Response): Promise<Response> {
-    const trainerId = String(req.params.trainerId);
+    const trainerId = authenticatedTrainerId(req);
+    if (req.params.trainerId !== trainerId) {
+      throw new ForbiddenError();
+    }
+
     const { pokemonName } = req.body;
 
     const capturedPokemon = await this.capturePokemonUseCase.execute({
@@ -34,7 +42,7 @@ export class TrainerController {
 
     return res.status(201).json({
       message: 'Pokémon capturado com sucesso!',
-      data: this.formatCapturedPokemon(capturedPokemon),
+      data: toCapturedPokemonDto(capturedPokemon),
     });
   }
 
@@ -44,9 +52,23 @@ export class TrainerController {
     const team = await this.listTrainerTeamUseCase.execute(trainerId);
 
     return res.status(200).json({
-      data: team.map((capturedPokemon) =>
-        this.formatCapturedPokemon(capturedPokemon),
-      ),
+      data: team.map(toCapturedPokemonDto),
+    });
+  }
+
+  async changeRole(req: Request, res: Response): Promise<Response> {
+    if (!req.user?.role) {
+      throw new ForbiddenError();
+    }
+
+    const trainer = await this.changeTrainerRoleUseCase.execute(
+      { id: req.user.id, role: req.user.role },
+      String(req.params.id),
+      req.body.role,
+    );
+
+    return res.status(200).json({
+      data: { ...this.formatTrainer(trainer), role: trainer.role },
     });
   }
 
@@ -55,25 +77,6 @@ export class TrainerController {
       id: trainer.id,
       name: trainer.name,
       createdAt: trainer.createdAt,
-    };
-  }
-
-  private formatCapturedPokemon(capturedPokemon: CapturedPokemon) {
-    return {
-      id: capturedPokemon.id,
-      trainerId: capturedPokemon.trainerId,
-      pokemonName: capturedPokemon.pokemonName,
-      imageUrl: capturedPokemon.imageUrl,
-      types: capturedPokemon.types,
-      baseExperience: capturedPokemon.baseExperience,
-      stats: {
-        hp: capturedPokemon.hp,
-        attack: capturedPokemon.attack,
-        defense: capturedPokemon.defense,
-        speed: capturedPokemon.speed,
-      },
-      isActive: capturedPokemon.isActive,
-      createdAt: capturedPokemon.createdAt,
     };
   }
 }

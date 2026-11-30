@@ -81,7 +81,7 @@ pokemonRoutes.get(
       description: 'Pokémon não encontrado.',
       content: {
         'application/json': {
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          schema: { $ref: '#/components/schemas/MessageResponse' }
         }
       }
     }
@@ -184,7 +184,7 @@ pokemonRoutes.put(
       description: 'Pokémon não encontrado.',
       content: {
         'application/json': {
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          schema: { $ref: '#/components/schemas/MessageResponse' }
         }
       }
     }
@@ -228,7 +228,7 @@ pokemonRoutes.delete(
       description: 'Pokémon não encontrado.',
       content: {
         'application/json': {
-          schema: { $ref: '#/components/schemas/ErrorResponse' }
+          schema: { $ref: '#/components/schemas/MessageResponse' }
         }
       }
     }

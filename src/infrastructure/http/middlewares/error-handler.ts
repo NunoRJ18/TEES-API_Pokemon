@@ -11,6 +11,18 @@ export function errorHandler(
   res: Response,
   _next: NextFunction,
 ): Response {
+  if (
+    error instanceof SyntaxError &&
+    'type' in error &&
+    error.type === 'entity.parse.failed'
+  ) {
+    return res.status(400).json({
+      status: 'error',
+      statusCode: 400,
+      message: 'JSON invalido.',
+    });
+  }
+
   if (error instanceof AppError) {
     const responsePayload: Record<string, unknown> = {
       status: 'error',
