@@ -6,7 +6,9 @@ API REST em TypeScript e Express para um catálogo local de Pokémon e times de 
 
 O catálogo e os times são persistidos em PostgreSQL com Prisma 7 e o adaptador `@prisma/adapter-pg`. A consulta e a captura buscam dados na PokéAPI. A Entrega 3 acrescenta autenticação, permissões por papel e proteções HTTP.
 
-**Produção:** aguardando publicação. O Swagger local está em [`/api/docs`](http://localhost:3000/api/docs).
+**Produção:** [API no Render](https://pokemon-manager-api.onrender.com) · [Swagger](https://pokemon-manager-api.onrender.com/api/docs/) · [Healthcheck](https://pokemon-manager-api.onrender.com/health).
+
+**Desenvolvimento:** [Swagger local](http://localhost:3000/api/docs).
 
 ## Tecnologias
 
