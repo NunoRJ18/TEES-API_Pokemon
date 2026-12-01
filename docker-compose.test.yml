@@ -1,0 +1,26 @@
+services:
+  postgres-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pokemon_test
+      POSTGRES_PASSWORD: pokemon_test
+      POSTGRES_DB: pokemon_manager_test
+    ports:
+      - '127.0.0.1:55432:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'pg_isready',
+          '-h',
+          '127.0.0.1',
+          '-U',
+          'pokemon_test',
+          '-d',
+          'pokemon_manager_test',
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 15

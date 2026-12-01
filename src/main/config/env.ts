@@ -24,6 +24,10 @@ const envSchema = z.object({
     .enum(['development', 'test', 'production'])
     .default('development'),
   PORT: positiveInteger.pipe(z.number().max(65535)).prefault('3000'),
+  TRUST_PROXY_HOPS: z
+    .enum(['0', '1'])
+    .default('0')
+    .transform((value) => Number(value)),
   DATABASE_URL: z
     .string()
     .refine(
