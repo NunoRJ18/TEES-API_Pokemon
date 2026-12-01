@@ -1,8 +1,16 @@
 # Pokemon Manager API
 
+[![CI](https://github.com/NunoRJ18/TEES-API_Pokemon/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NunoRJ18/TEES-API_Pokemon/actions/workflows/ci.yml)
+
 API REST em TypeScript e Express para um catálogo local de Pokémon e times de treinadores. Projeto da disciplina de Tópicos Especiais em Engenharia de Software.
 
 O catálogo e os times são persistidos em PostgreSQL com Prisma 7 e o adaptador `@prisma/adapter-pg`. A consulta e a captura buscam dados na PokéAPI. A Entrega 3 acrescenta autenticação, permissões por papel e proteções HTTP.
+
+**Produção:** aguardando publicação. O Swagger local está em [`/api/docs`](http://localhost:3000/api/docs).
+
+## Tecnologias
+
+Node.js 24, TypeScript, Express, Prisma 7, PostgreSQL, Zod, JWT, Swagger/OpenAPI, Docker Compose, Vitest, Supertest e GitHub Actions.
 
 ## Executar com Docker
 
@@ -37,6 +45,8 @@ Use `npm.cmd run lint` para verificar o estilo e `npm.cmd run build` para gerar 
 Os testes unitários rodam sem Docker. Os testes de integração usam Supertest, os middlewares reais e um PostgreSQL separado. A PokéAPI é simulada para que a suíte funcione sem chamadas externas.
 
 ```powershell
+npm.cmd ci
+npm.cmd run prisma:generate
 npm.cmd run test:unit
 docker compose -p pokemon-manager-api-tests -f docker-compose.test.yml up -d --wait
 npm.cmd run test:integration
@@ -62,6 +72,8 @@ Mantenha as URLs do banco e os segredos no painel do Render. O CI usa um banco p
 
 | Método | Rota | Acesso |
 | --- | --- | --- |
+| GET | `/health` | Público, verifica a conexão com o PostgreSQL |
+| GET | `/api/docs` | Público, documentação Swagger |
 | GET | `/api/v1/pokemons` e `?type=fire` | Público |
 | GET, PUT, DELETE | `/api/v1/pokemons/:id` | Público |
 | POST | `/api/v1/pokemons` | Público |
